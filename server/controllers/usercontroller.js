@@ -28,10 +28,10 @@ const registerUser = async (req, res) => {
 
 
     try {
-
-        const { userName, userEmail, userPass } = req.body
+console.log(req.body)
+        const { userName, userEmail, userPassword } = req.body
         const salt = await bcrypt.genSalt(10)
-        const password = await bcrypt.hash(userPass, salt)
+        const password = await bcrypt.hash(userPassword, salt)
         console.log(password)
 
         const user = await User.create({

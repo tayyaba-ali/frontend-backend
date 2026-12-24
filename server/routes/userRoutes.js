@@ -5,7 +5,7 @@ import { registerUser } from "../controllers/usercontroller.js";
 
 const router = Router()
 
-router.post("/adduser",registerUser)
+router.post("/signup",registerUser)
 
 
 
