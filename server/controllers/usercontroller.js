@@ -1,6 +1,9 @@
 
 import User from "../schema/User.js"
 import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
+import dotenv from "dotenv"
+dotenv.config()
 
 
 const getStudents = async (req, res) => {
@@ -28,7 +31,7 @@ const registerUser = async (req, res) => {
 
 
     try {
-console.log(req.body)
+        console.log(req.body)
         const { userName, userEmail, userPassword } = req.body
         const salt = await bcrypt.genSalt(10)
         const password = await bcrypt.hash(userPassword, salt)
@@ -45,6 +48,65 @@ console.log(req.body)
             success: true,
             message: "User created successfully",
             user
+        })
+    }
+    catch (error) {
+        console.log(error)
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        })
+    }
+}
+
+
+const loginUser = async (req, res) => {
+
+
+    try {
+
+        const { userEmail, userPassword } = req.body
+
+        const { password, email, _id } = await User.findOne({
+            email: userEmail
+        })
+        // console.log(password)
+
+        if (!password) {
+            res.status(500).json({
+                success: true,
+                message: "User not found",
+            })
+            return
+        }
+
+
+        const result = await bcrypt.compare(userPassword, password)
+
+        if (!result) {
+            res.status(500).json({
+                success: true,
+                message: "Invalid password",
+            })
+            return
+        }
+
+
+        const token =  jwt.sign({
+            id: _id,
+            email: email
+        }, process.env.JWT_SECRET, {
+            expiresIn: "1h"
+        })
+
+        console.log(token)
+
+
+
+        res.status(200).json({
+            success: true,
+            message: "User logged in successfully",
+            token
         })
     }
     catch (error) {
@@ -109,4 +171,4 @@ const updateStudent = async (req, res) => {
 }
 
 
-export { registerUser, updateStudent, deleteStudent, getStudents }
+export { registerUser, updateStudent, deleteStudent, getStudents, loginUser }
