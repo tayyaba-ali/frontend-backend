@@ -85,7 +85,7 @@ const loginUser = async (req, res) => {
 
         if (!result) {
             res.status(500).json({
-                success: true,
+                success: false,
                 message: "Invalid password",
             })
             return
@@ -96,7 +96,7 @@ const loginUser = async (req, res) => {
             id: _id,
             email: email
         }, process.env.JWT_SECRET, {
-            expiresIn: "1h"
+            expiresIn: "1hour"
         })
 
         console.log(token)
